@@ -24,7 +24,7 @@ export const DEFAULT_THRESHOLDS = {
   ph_max: 7.6,
   chlorine_min_ppm: 1.0,
   chlorine_max_ppm: 2.0,
-  temperature_min_c: 24,
+  temperature_min_c: 22,
   temperature_max_c: 30,
 }
 
@@ -323,6 +323,40 @@ export function toReading(state, now) {
     reading[field] = metric === 'salinity' && !state.salt ? null : round(sensorValue(state, metric, now), DECIMALS[metric])
   }
   return reading
+}
+
+// --- Últimas leituras (`recent`) ---
+
+/** Número de leituras guardadas em `recent` (D-22). */
+export const RECENT_LIMIT = 10
+
+/** Junta a leitura nova ao início da lista e fica só com as últimas 10 (a hora é a do simulador). */
+export function appendRecent(recent, reading, now, limit = RECENT_LIMIT) {
+  const entry = { at: now }
+  for (const metric of METRICS) entry[FIELD_NAMES[metric]] = reading[FIELD_NAMES[metric]]
+  return [entry, ...(recent ?? [])].slice(0, limit)
+}
+
+/**
+ * Lista `recent` lida do Firestore (ao arrancar), já com `at` como `Date`. Entradas sem hora ou sem valores
+ * são ignoradas, para uma lista estragada não parar o simulador.
+ */
+export function parseRecent(raw, limit = RECENT_LIMIT) {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .map((item) => {
+      const at = item?.at?.toDate ? item.at.toDate() : item?.at instanceof Date ? item.at : null
+      if (!at || Number.isNaN(at.getTime())) return null
+      const entry = { at }
+      for (const metric of METRICS) {
+        const value = item[FIELD_NAMES[metric]]
+        entry[FIELD_NAMES[metric]] = typeof value === 'number' && Number.isFinite(value) ? value : null
+      }
+      return entry.ph_level === null && entry.chlorine_ppm === null && entry.temperature_c === null ? null : entry
+    })
+    .filter(Boolean)
+    .sort((first, second) => second.at - first.at)
+    .slice(0, limit)
 }
 
 /** Valores fora dos limiares, para os registos (o dashboard e as apps fazem a sua própria verificação). */

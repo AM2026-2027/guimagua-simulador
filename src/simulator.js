@@ -1,5 +1,15 @@
 import { effectiveInterval } from './config.js'
-import { createPoolState, createRng, normalizeThresholds, outOfRange, refreshPoolState, seedFromString, tick } from './model.js'
+import {
+  appendRecent,
+  createPoolState,
+  createRng,
+  normalizeThresholds,
+  outOfRange,
+  parseRecent,
+  refreshPoolState,
+  seedFromString,
+  tick,
+} from './model.js'
 import { applyScenario } from './scenarios.js'
 
 /**
@@ -13,8 +23,11 @@ export function createSimulator({ chances, intervalSeconds, maxWritesPerDay, see
   let lastTick = null
 
   return {
-    /** Atualiza as piscinas ativas e os limiares: as novas entram, as desativadas saem. */
-    setPools(activePools, rawThresholds, now) {
+    /**
+     * Atualiza as piscinas ativas e os limiares: as novas entram, as desativadas saem. `previousRecent` traz a
+     * lista `recent` já gravada de cada piscina nova (lida uma vez), para não a perder ao reiniciar.
+     */
+    setPools(activePools, rawThresholds, now, previousRecent = {}) {
       thresholds = normalizeThresholds(rawThresholds)
       const ids = new Set(activePools.map((pool) => pool.id))
       for (const id of pools.keys()) if (!ids.has(id)) pools.delete(id)
@@ -24,7 +37,8 @@ export function createSimulator({ chances, intervalSeconds, maxWritesPerDay, see
           pools.set(pool.id, { ...current, state: refreshPoolState(current.state, pool) })
         } else {
           const rng = createRng(seedFromString(`${pool.id}:${seed}`))
-          pools.set(pool.id, { rng, state: createPoolState(pool, thresholds, now, rng) })
+          const recent = parseRecent(previousRecent[pool.id])
+          pools.set(pool.id, { rng, recent, state: createPoolState(pool, thresholds, now, rng) })
         }
       }
     },
@@ -59,13 +73,19 @@ export function createSimulator({ chances, intervalSeconds, maxWritesPerDay, see
       const events = []
       for (const [poolId, entry] of pools) {
         const result = tick(entry.state, { now, dtSeconds, thresholds, rng: entry.rng, chances })
-        pools.set(poolId, { ...entry, state: result.state })
-        readings.push(result.reading)
+        const recent = appendRecent(entry.recent, result.reading, now)
+        pools.set(poolId, { ...entry, recent, state: result.state })
+        readings.push({ ...result.reading, recent })
         result.events.forEach((event) => events.push({ poolId, ...event }))
         const alerts = outOfRange(result.reading, thresholds)
         if (alerts.length > 0) events.push({ poolId, type: 'out_of_range', metrics: alerts })
       }
       return { readings, events }
+    },
+
+    /** Ids das piscinas ainda desconhecidas (para ler só a `recent` dessas). */
+    unknownPoolIds(activePools) {
+      return activePools.map((pool) => pool.id).filter((id) => !pools.has(id))
     },
 
     get size() {

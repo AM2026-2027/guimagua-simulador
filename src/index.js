@@ -71,7 +71,8 @@ async function main() {
     try {
       if (now.getTime() >= nextRefresh) {
         const [pools, thresholds] = await Promise.all([store.listActivePools(), store.getThresholds()])
-        simulator.setPools(pools, thresholds, now)
+        const previousRecent = await store.getRecent(simulator.unknownPoolIds(pools))
+        simulator.setPools(pools, thresholds, now, previousRecent)
         nextRefresh = now.getTime() + config.poolsRefreshMinutes * 60_000
         log(`${simulator.size} piscina(s) ativa(s); envio a cada ${simulator.interval()} s.`)
         if (simulator.interval() > config.intervalSeconds) {

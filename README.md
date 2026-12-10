@@ -5,6 +5,7 @@ Enquanto não houver sensores nas piscinas, este container gera valores em tempo
 ## O que faz
 
 - A cada envio (**5 minutos** por omissão), escreve `pool_telemetry/{poolId}` para cada piscina ativa (`pools.is_active`), com `ph_level`, `chlorine_ppm`, `temperature_c`, `salinity_gl` (só nas piscinas de sal), `source: 'simulator'` e `updated_at`.
+- O mesmo documento guarda também as **últimas 10 leituras** (`recent`, com a hora de cada envio), para o backoffice mostrar algum registo do sensor sem escritas a mais. Ao arrancar, o simulador lê a lista já gravada de cada piscina, para não a perder.
 - Os valores variam devagar à volta do meio dos limiares de `settings/alert_thresholds` e nunca saem dos intervalos válidos do dicionário de dados. A temperatura segue o ciclo do dia (hora de Lisboa).
 - De vez em quando acontecem eventos, para o sistema detetar anomalias:
 

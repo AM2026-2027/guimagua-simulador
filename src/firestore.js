@@ -27,6 +27,14 @@ export function createFirestoreStore({ projectId } = {}) {
       return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
     },
 
+    /** Lista `recent` já gravada de cada piscina (uma leitura por piscina, só ao arrancar ou numa piscina nova). */
+    async getRecent(poolIds) {
+      if (poolIds.length === 0) return {}
+      const refs = poolIds.map((id) => db.collection(TELEMETRY).doc(id))
+      const snapshots = await db.getAll(...refs, { fieldMask: ['recent'] })
+      return Object.fromEntries(snapshots.filter((doc) => doc.exists).map((doc) => [doc.id, doc.get('recent')]))
+    },
+
     async getThresholds() {
       const snapshot = await db.collection(SETTINGS).doc(ALERT_THRESHOLDS).get()
       return snapshot.exists ? snapshot.data() : null
@@ -62,8 +70,13 @@ export function createDryRunStore() {
     async getThresholds() {
       return null
     },
+    async getRecent() {
+      return {}
+    },
     async writeTelemetry(readings) {
-      readings.forEach((reading) => console.log(`  [ensaio] pool_telemetry/${reading.pool_id}`, JSON.stringify(reading)))
+      readings.forEach(({ recent, ...reading }) =>
+        console.log(`  [ensaio] pool_telemetry/${reading.pool_id}`, JSON.stringify(reading), `recent: ${recent.length}`),
+      )
     },
   }
 }
