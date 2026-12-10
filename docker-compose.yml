@@ -1,0 +1,18 @@
+# Simulador de telemetria (D-22). Arrancar: docker compose up -d --build · Parar: docker compose down
+# Registos: docker compose logs -f simulador
+services:
+  simulador:
+    build: .
+    image: guimagua-simulador
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/service-account.json
+      SCENARIOS_FILE: /app/scenarios/forced.json
+    volumes:
+      # Chave da conta de serviço (só leitura). O ficheiro fica em ./secrets/, que não vai para o Git.
+      - ./secrets/service-account.json:/run/secrets/service-account.json:ro
+      # Cenários forçados para demonstrações (ver README).
+      - ./scenarios:/app/scenarios:ro

@@ -1,0 +1,43 @@
+name: CI
+
+# Testes e build da imagem em cada PR para a main (e em pushes para a main).
+# O nome do job (lint-build) é o check exigido pela ruleset da main, como nos outros repositórios.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Verificar a sintaxe
+        run: for file in src/*.js test/*.js; do node --check "$file"; done
+
+      - name: Testes
+        run: npm test
+
+      - name: Uma volta em modo de ensaio
+        run: node src/index.js --dry-run --once
+
+      - name: Build da imagem Docker
+        run: docker build -t guimagua-simulador .
