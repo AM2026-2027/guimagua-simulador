@@ -1,0 +1,27 @@
+[
+  {
+    "id": "exemplo-avaria-ph",
+    "pool_id": "COLOQUE_AQUI_O_ID_DA_PISCINA",
+    "type": "fault",
+    "metric": "ph",
+    "kind": "offset",
+    "direction": "up",
+    "hours": 2
+  },
+  {
+    "id": "exemplo-pico-cloro",
+    "pool_id": "COLOQUE_AQUI_O_ID_DA_PISCINA",
+    "type": "spike",
+    "metric": "chlorine",
+    "direction": "down",
+    "samples": 2
+  },
+  {
+    "id": "exemplo-agua-quente",
+    "pool_id": "COLOQUE_AQUI_O_ID_DA_PISCINA",
+    "type": "episode",
+    "metric": "temperature",
+    "direction": "up",
+    "hours": 3
+  }
+]

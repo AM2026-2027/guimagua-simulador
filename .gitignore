@@ -1,0 +1,17 @@
+# Dependências
+node_modules/
+
+# Credenciais (D-22): a chave da conta de serviço e o .env nunca vão para o Git
+secrets/
+*.json.key
+service-account*.json
+.env
+
+# Cenários forçados locais (ver README)
+scenarios/*.json
+!scenarios/example.json
+
+# Sistema
+.DS_Store
+Thumbs.db
+npm-debug.log*
