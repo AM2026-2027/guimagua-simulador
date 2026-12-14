@@ -2,7 +2,7 @@
 
 Regras para qualquer agente de IA e para qualquer pessoa que trabalhe neste repositório.
 
-- **Contexto:** decisão D-22 e coleção `pool_telemetry` no repositório do backoffice (`AM2026-2027/guimagua-web-backoffice`, `docs/decisoes.md` e `docs/modelo-dados.md`). Em caso de dúvida, a documentação do backoffice prevalece.
+- **Contexto:** decisão D-22 e coleção `pool_telemetry` no repositório do backoffice (`AM2026-2027/guimagua-web-backoffice`, `docs/decisoes.md` e `docs/modelo-dados.md`); a documentação do simulador está em `docs/07-simulador/` e `docs/02-arquitetura/simulador.md`. Em caso de dúvida, a documentação do backoffice prevalece.
 - **Segurança:**
   - nunca ler, mostrar, pedir nem commitar a chave da conta de serviço (`secrets/`), o `.env` ou qualquer token;
   - nunca publicar regras do Firestore (D-13);

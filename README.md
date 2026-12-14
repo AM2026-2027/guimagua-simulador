@@ -1,6 +1,6 @@
 # Guimágua — simulador de telemetria
 
-Enquanto não houver sensores nas piscinas, este container gera valores em tempo real para o dashboard do backoffice (RF-WEB05) e para a App Cliente (RF-CLI01). Decisão **D-22**, no repositório do backoffice (`docs/decisoes.md`); a coleção `pool_telemetry` está em `docs/modelo-dados.md`.
+Enquanto não houver sensores nas piscinas, este container gera valores em tempo real para o dashboard do backoffice (RF-WEB05), para a App Cliente (RF-CLI01) e para a comparação com o sensor na App Guimágua. Decisão **D-22**, no repositório do backoffice (`docs/decisoes.md`); a coleção `pool_telemetry` está em `docs/modelo-dados.md`. A documentação do simulador (configuração, cenários, registos, testes) está em [`docs/07-simulador/`](https://github.com/AM2026-2027/guimagua-web-backoffice/tree/main/docs/07-simulador) e a arquitetura em [`docs/02-arquitetura/simulador.md`](https://github.com/AM2026-2027/guimagua-web-backoffice/blob/main/docs/02-arquitetura/simulador.md).
 
 ## O que faz
 
